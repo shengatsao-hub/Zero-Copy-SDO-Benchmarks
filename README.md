@@ -1,25 +1,53 @@
-Markdown
-## Citation If you use these benchmarks or reference the Virtual Memory Pipeline (VMP) and SDO-Tokenization architecture, please cite: > Tsao, S. A. (2026). *Zero-Copy Memory Substrates and Structural S-Tokens: Solving the AI Data Ingestion and Context Bottleneck*. Zenodo. https://doi.org/10.5281/zenodo.24553576 ```bibtex @misc{tsao2026zerocopy,   author       = {Tsao, Sheng Augustin},   title        = {Zero-Copy Memory Substrates and Structural S-Tokens: Solving the AI Data Ingestion and Context Bottleneck},   year         = {2026},   publisher    = {Zenodo},   doi          = {10.5281/zenodo.24553576},   url          = {[https://doi.org/10.5281/zenodo.24553576](https://doi.org/10.5281/zenodo.24553576)} } 
+# Zero-Copy SDO Benchmarks: Sub-Millisecond `mmap` Substrates & Structural S-Tokens for LLMs
 
-# GUDT / VMP & SDO-Tokenization Empirical Benchmarks
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24553576.svg)](https://doi.org/10.5281/zenodo.24553576)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Official reproducible benchmark suite accompanying the paper:
-**"Zero-Copy Memory Substrates and Structural S-Tokens: Solving the AI Data Ingestion and Context Bottleneck"**  
-Author: Sheng Augustin Tsao  
-Protected under U.S. Provisional Patent Application No. 64/124,511 and 64/201,281 
+**Structured Data Objects (SDO)** address a familiar, costly bottleneck in enterprise AI and RAG pipelines: opening multi-format files and repeatedly serializing structured records across `JSON`, `Apache Arrow`, `Parquet`, and `SQLite`—or converting them into verbose text payloads before a Large Language Model (LLM) can inspect what is inside.
 
-## Overview
-This repository provides the synthetic data generators and benchmark harnesses used in Section VI of the paper to evaluate:
-1. **Multi-Scale Workload Generation** (`generate_workloads.py`): Generates 1K–1M record relational tables and 100-page (1,000-paragraph) word-processing corpora with deterministic byte-level ground-truth verification files.
-2. **Cross-Substrate Storage & Hydration Benchmark** (`run_cross_substrate_bench.py`): Compares redundant JSON, Markdown tables, CSV, indexed SQLite B-Trees, Apache Parquet, Apache Arrow IPC (`mmap`), and memory-aligned `.sdo` Virtual Memory Pipeline (`mmap`) images across disk size, BPE token count (`cl100k_base`), cold mount latency, and $O(1)$ random point lookups.
-3. **Frontier LLM Table-QA Reasoning & Token Evaluation** (`run_llm_tableqa_eval.py`): Evaluates exact-match reasoning accuracy and native prompt token consumption (`N = 100` multi-column tables) across JSON, flat CSV, and GUDT S-Token coordinate matrices.
+Using a unified 3D coordinate memory substrate (`S0/R0/C0`) mapped directly via `mmap` alongside compact **Structural S-Tokens**, SDO unifies rich document prose, spreadsheet grids, and relational tables inside a single zero-copy binary file.
 
-## Quick Start
-```bash
-pip install -r requirements.txt
-python generate_workloads.py
-python run_cross_substrate_bench.py
-``` 
+---
 
+## Research Scope & Key Observations
+
+This repository contains independent systems research and open-source benchmark harnesses designed to evaluate whether a unified 3D memory-mapped substrate can reduce file-open latency and LLM context token overhead.
+
+* **Not a universal silver bullet:** As independent research conducted without enterprise-scale cluster resources, SDO is not intended to replace every specialized storage engine across all workloads.
+* **Promising benchmark potential:** In several of our controlled cross-substrate tests, SDO demonstrated over **99% reductions** in mount latency and LLM context token overhead compared to traditional text and tabular serialization pipelines—suggesting the 3D coordinate substrate model merits broader examination and testing by the data and AI engineering community.
+
+---
+
+## Architectural Comparison
+
+| Capability / Characteristic | SDO (`mmap` Substrate + S-Tokens) | JSON / Markdown Serialization | Apache Arrow / Parquet | SQLite |
+| :--- | :--- | :--- | :--- | :--- |
+| **Access Mechanism** | Direct `mmap` virtual memory mount | Full text parsing & object allocation | Columnar buffer / file read | B-tree page-cache lookup |
+| **Zero-Copy Execution** | Yes (direct pointer/coordinate access) | No (requires deserialization) | Columnar analytics only | Page-cache copy |
+| **Unified Doc + Grid + Table** | Yes (`S0/R0/C0` 3D grid) | Partial (unstructured text only) | No (tabular schemas only) | Relational tables only |
+| **LLM Context Efficiency** | High (compact Structural S-Tokens) | Low (verbose syntax & key bloat) | Requires export to text/JSON | Requires query + text export |
+
+---
+
+## Core Architecture
+
+1. **3D Coordinate Memory Substrate (`S0/R0/C0`):**
+   Every payload—whether a multi-page technical document, a financial spreadsheet grid, or a relational table—is addressed on a single deterministic three-dimensional coordinate grid (`Sheet/Section S0`, `Row R0`, `Column C0`). Applications mount the binary substrate directly into virtual memory via `mmap` in sub-millisecond time without parsing or deserializing intermediate objects.
+2. **Virtual Memory Pipeline (VMP):**
+   Allows cross-language processes (C++, Python, Java) to read and traverse the exact same physical memory pages simultaneously with zero memory duplication.
+3. **Structural S-Tokens:**
+   A compact structural representation designed for direct LLM context injection. S-Tokens preserve hierarchical document sections and 2D tabular relationships without the repetitive punctuation and key-name overhead of JSON or Markdown tables.
+
+---
+
+## Repository Structure
+
+```text
+Zero-Copy-SDO-Benchmarks/
+├── benchmarks/          # Cross-substrate latency, memory, and throughput harnesses
+├── sdo_core/            # S0/R0/C0 coordinate addressing and mmap substrate implementation
+├── s_tokens/            # Structural S-Token encoder and LLM token-count evaluators
+├── datasets/            # Mixed document, grid, and relational test payloads
+└── results/             # Raw benchmark outputs and comparison charts
 
 
