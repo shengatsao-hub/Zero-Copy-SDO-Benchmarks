@@ -42,12 +42,43 @@ This repository contains independent systems research and open-source benchmark 
 
 ## Repository Structure
 
-```text
-Zero-Copy-SDO-Benchmarks/
-├── benchmarks/          # Cross-substrate latency, memory, and throughput harnesses
-├── sdo_core/            # S0/R0/C0 coordinate addressing and mmap substrate implementation
-├── s_tokens/            # Structural S-Token encoder and LLM token-count evaluators
-├── datasets/            # Mixed document, grid, and relational test payloads
-└── results/             # Raw benchmark outputs and comparison charts
+    Zero-Copy-SDO-Benchmarks/
+    ├── README.md                      # Architecture overview, scope, and benchmark documentation
+    ├── requirements.txt               # Python dependencies for running the benchmark suite
+    ├── generate_workloads.py          # Synthetic multi-format workload generator (prose, grids, tables)
+    └── run_cross_substrate_bench.py   # Cross-substrate latency and token-overhead benchmark runner
 
+---
 
+## Quick Start
+
+    # 1. Clone the repository
+    git clone https://github.com/shengatsao-hub/Zero-Copy-SDO-Benchmarks.git
+    cd Zero-Copy-SDO-Benchmarks
+
+    # 2. Install required Python packages
+    pip install -r requirements.txt
+
+    # 3. Generate the synthetic multi-format test workloads
+    python3 generate_workloads.py
+
+    # 4. Run the cross-substrate mount & serialization benchmark
+    python3 run_cross_substrate_bench.py
+
+---
+
+## Citation & Preprint
+
+If you reference these benchmarks or examine the SDO architecture in your research or engineering work, please cite the archived preprint on Zenodo:
+
+* **Preprint DOI:** [10.5281/zenodo.24553576](https://doi.org/10.5281/zenodo.24553576)
+* **Author:** Sheng-A Tsao (Independent Researcher & Systems Architect; Former Founder, CEO & Chief Architect of Daybreak Technologies and Evermore Software)
+
+    @misc{tsao2026sdo,
+      author       = {Tsao, Sheng-A},
+      title        = {Zero-Copy SDO Benchmarks: Cross-Substrate Memory Mapping and Structural S-Tokens for LLM Context Optimization},
+      year         = {2026},
+      publisher    = {Zenodo},
+      doi          = {10.5281/zenodo.24553576},
+      url          = {https://doi.org/10.5281/zenodo.24553576}
+    }
